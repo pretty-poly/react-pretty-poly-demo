@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* PrettyPoly styles */
-@import "../node_modules/@pretty-poly/react/dist/style.css";
+@import "@pretty-poly/react/dist/style.css";
 
 /* Base styles */
 body {
