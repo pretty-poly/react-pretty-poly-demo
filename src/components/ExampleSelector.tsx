@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import BasicGridExample from "../examples/basic-grid";
-import ShadcnDashboardExample from "../examples/shadcn-dashboard";
-import FormLayoutExample from "../examples/form-layout";
+import { LayoutPreview } from "./LayoutPreview";
+import BasicDashboard from "../examples/basic-dashboard";
+import IDELayout from "../examples/ide-layout";
+import EmailClient from "../examples/email-client";
 
 interface ExampleInfo {
   name: string;
@@ -14,24 +15,22 @@ interface ExampleInfo {
 
 const examples: ExampleInfo[] = [
   {
-    name: "Basic Grid",
-    description: "Simple resizable layout with sidebar and main content area",
-    component: BasicGridExample,
-    key: "basic-grid",
+    name: "Basic Dashboard",
+    description: "Clean three-column dashboard with sidebar, main content, and activity panel",
+    component: BasicDashboard,
+    key: "basic-dashboard",
   },
   {
-    name: "Shadcn Dashboard",
-    description:
-      "Modern dashboard built with shadcn/ui components, tables, charts, and notifications",
-    component: ShadcnDashboardExample,
-    key: "shadcn-dashboard",
+    name: "IDE Layout",
+    description: "Code editor interface with file tree, editor, terminal, and properties panel",
+    component: IDELayout,
+    key: "ide-layout",
   },
   {
-    name: "Form Layout",
-    description:
-      "Interactive form with live preview, tabbed sections, and comprehensive input validation",
-    component: FormLayoutExample,
-    key: "form-layout",
+    name: "Email Client",
+    description: "Email interface with folder list, message list, and preview pane",
+    component: EmailClient,
+    key: "email-client",
   },
 ];
 
@@ -39,15 +38,30 @@ export default function ExampleSelector() {
   const [selectedExample, setSelectedExample] = useState<string>("");
   const [showSelector, setShowSelector] = useState<boolean>(true);
 
-  // Check URL for example parameter
+  // Check URL for example parameter and handle browser back/forward
   useEffect(() => {
-    const urlParams = new URLSearchParams(window.location.search);
-    const exampleParam = urlParams.get("example");
+    const handlePopState = () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const exampleParam = urlParams.get("example");
 
-    if (exampleParam && examples.find((ex) => ex.key === exampleParam)) {
-      setSelectedExample(exampleParam);
-      setShowSelector(false);
-    }
+      if (exampleParam && examples.find((ex) => ex.key === exampleParam)) {
+        setSelectedExample(exampleParam);
+        setShowSelector(false);
+      } else {
+        setSelectedExample("");
+        setShowSelector(true);
+      }
+    };
+
+    // Handle initial load
+    handlePopState();
+
+    // Listen for browser back/forward button
+    window.addEventListener("popstate", handlePopState);
+
+    return () => {
+      window.removeEventListener("popstate", handlePopState);
+    };
   }, []);
 
   // Update URL when example changes
@@ -61,11 +75,8 @@ export default function ExampleSelector() {
   };
 
   const goBack = () => {
-    setShowSelector(true);
-    setSelectedExample("");
-    // Remove example parameter from URL
-    const newUrl = window.location.pathname;
-    window.history.pushState({}, "", newUrl);
+    // Use browser back to navigate, popstate listener will handle state updates
+    window.history.back();
   };
 
   // If an example is selected, show it full page
@@ -117,7 +128,8 @@ export default function ExampleSelector() {
                   {example.description}
                 </CardDescription>
               </CardHeader>
-              <CardContent>
+              <CardContent className="space-y-4">
+                <LayoutPreview layout={example.key as 'basic-dashboard' | 'ide-layout' | 'email-client'} />
                 <Button variant="outline" className="w-full">
                   View Example →
                 </Button>
