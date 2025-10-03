@@ -32,7 +32,7 @@ const ideLayout: BlockConfig[] = [
   {
     id: 'editor',
     type: 'block',
-    defaultSize: 2,
+    defaultSize: 1,
     sizeUnit: 'fr',
     parentId: 'editor-area',
     order: 0
